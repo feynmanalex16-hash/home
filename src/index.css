@@ -1,0 +1,69 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Playfair Display", serif;
+}
+
+html, body, #root {
+  min-height: 100vh;
+  width: 100%;
+  background: linear-gradient(-45deg, #020617, #0f172a, #1e3a8a, #0f172a, #020617);
+  background-size: 400% 400%;
+  animation: gradient-flow 15s ease infinite;
+}
+
+@layer base {
+  body {
+    @apply font-sans text-white antialiased selection:bg-white selection:text-black;
+  }
+}
+
+@keyframes gradient-flow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@layer utilities {
+  .bg-grid-white {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.2) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+  
+  .bg-animate-gradient {
+    background-size: 300% 300%;
+    animation: gradient-shift 20s ease infinite;
+  }
+
+  @keyframes gradient-shift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  
+  .neon-glow-blue {
+    box-shadow: 0 0 60px -5px rgba(59, 130, 246, 0.7);
+  }
+
+  .neon-glow-orange {
+    box-shadow: 0 0 40px -10px rgba(249, 115, 22, 0.5);
+  }
+  
+  .scanline {
+    width: 100%;
+    height: 100px;
+    z-index: 50;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(0, 0, 0, 0) 100%);
+    opacity: 0.1;
+    position: absolute;
+    bottom: 100%;
+    animation: scanline 8s linear infinite;
+  }
+
+  @keyframes scanline {
+    0% { bottom: 100%; }
+    100% { bottom: -100px; }
+  }
+}

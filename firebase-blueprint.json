@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "PortalLike": {
+      "title": "Portal Like",
+      "description": "Represents the like state for a portal",
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "description": "Total number of likes for this portal"
+        }
+      },
+      "required": ["count"]
+    },
+    "Portal": {
+      "title": "Portal",
+      "description": "A website portal configuration",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "description": { "type": "string" },
+        "iconName": { "type": "string" },
+        "image": { "type": "string" },
+        "accentClass": { "type": "string" },
+        "category": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "url", "description", "iconName", "image", "accentClass", "category", "createdAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A public message left on the wall",
+      "type": "object",
+      "properties": {
+        "content": { "type": "string" },
+        "author": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["content", "author", "createdAt"]
+    }
+  },
+  "firestore": {
+    "portal_likes/{portalId}": {
+      "schema": "PortalLike",
+      "description": "Collection tracking likes per portal card"
+    },
+    "portals/{portalId}": {
+      "schema": "Portal",
+      "description": "Managed collection of available portals"
+    },
+    "messages/{messageId}": {
+      "schema": "Message",
+      "description": "Public message board collection"
+    },
+    "message_likes/{messageId}": {
+      "schema": "PortalLike",
+      "description": "Collection tracking likes per message"
+    }
+  }
+}

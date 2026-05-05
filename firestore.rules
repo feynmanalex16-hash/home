@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidPortalLike(data) {
+      return data.keys().hasAll(['count']) && 
+             data.keys().size() == 1 &&
+             data.count is int &&
+             data.count >= 0;
+    }
+
+    function isValidPortal(data) {
+      return data.keys().hasAll(['id', 'title', 'url', 'description', 'image', 'accentClass', 'iconName', 'category', 'createdAt']) &&
+             data.id is string &&
+             data.title is string &&
+             data.url is string &&
+             data.iconName is string &&
+             data.category is string &&
+             (data.createdAt == request.time || data.createdAt is string);
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['content', 'author', 'createdAt']) &&
+             data.keys().size() == 3 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 1000 &&
+             data.author is string && data.author.size() >= 1 && data.author.size() <= 50 &&
+             data.createdAt == request.time;
+    }
+
+    match /portals/{id} {
+      allow read: if true;
+      allow create, update: if isValidId(id) && isValidPortal(incoming());
+      allow delete: if isValidId(id);
+    }
+
+    match /messages/{id} {
+      allow read: if true;
+      allow create: if isValidId(id) && isValidMessage(incoming());
+    }
+
+    match /site_metadata/{id} {
+      allow read, write: if true;
+    }
+
+    match /portal_likes/{id} {
+      allow get, list, read: if true;
+      allow create: if isValidId(id) && isValidPortalLike(incoming());
+      allow update: if 
+        isValidId(id) && 
+        isValidPortalLike(incoming()) &&
+        incoming().count == existing().count + 1 &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['count']);
+      allow delete: if isValidId(id);
+    }
+
+    match /message_likes/{id} {
+      allow get, list, read: if true;
+      allow create: if isValidId(id) && isValidPortalLike(incoming());
+      allow update: if 
+        isValidId(id) && 
+        isValidPortalLike(incoming()) &&
+        incoming().count == existing().count + 1 &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['count']);
+      allow delete: if isValidId(id);
+    }
+  }
+}
