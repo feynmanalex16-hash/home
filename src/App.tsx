@@ -5,7 +5,7 @@
 
 import React, { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring, AnimatePresence } from "motion/react";
-import { Star, PawPrint, ArrowRight, Plus, Heart, Lock, Shield, X, Settings, Globe, Rocket, Compass, Zap, Coffee, Music, Trash2, RefreshCw, MessageSquare, Send, User } from "lucide-react";
+import { Star, PawPrint, ArrowRight, Plus, Heart, Lock, Shield, X, Settings, Globe, Rocket, Compass, Zap, Coffee, Music, Trash2, RefreshCw, MessageSquare, Send, User, Leaf, BookOpen } from "lucide-react";
 
 const ICON_MAP: Record<string, React.ElementType> = {
   Star,
@@ -15,7 +15,9 @@ const ICON_MAP: Record<string, React.ElementType> = {
   Compass,
   Zap,
   Coffee,
-  Music
+  Music,
+  Leaf,
+  BookOpen
 };
 
 const FALLBACK_IMAGES = [
@@ -281,7 +283,7 @@ export default function App() {
       url: "https://starwar.wallfacer.top",
       description: "探索银河系深度冲突与文明演进。深入星系系统、宏大舰船以及原力的传承。",
       iconName: "Star",
-      image: FALLBACK_IMAGES[0],
+      image: "https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&q=80&w=1200",
       accentClass: "bg-blue-600",
       category: "游戏类"
     },
@@ -291,7 +293,7 @@ export default function App() {
       url: "https://animal.wallfacer.top",
       description: "致力于生命原始优雅的沉浸式圣地。见证地球生物圈最纯粹的自然之美。",
       iconName: "PawPrint",
-      image: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&q=80&w=800",
+      image: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?auto=format&fit=crop&q=80&w=1200",
       accentClass: "bg-orange-600",
       category: "测试类"
     },
@@ -301,7 +303,7 @@ export default function App() {
       url: "https://geometry.wallfacer.top",
       description: "探索数学与逻辑的纯粹之美。在抽象形体中寻找宇宙的终极真理。",
       iconName: "Compass",
-      image: "https://images.unsplash.com/photo-1509228468518-180dd482180c?auto=format&fit=crop&q=80&w=800",
+      image: "https://images.unsplash.com/photo-1509228468518-180dd482180c?auto=format&fit=crop&q=80&w=1200",
       accentClass: "bg-emerald-600",
       category: "教学类"
     },
@@ -311,7 +313,7 @@ export default function App() {
       url: "https://color.wallfacer.top",
       description: "视觉光谱的无限实验场。研究色彩理论与人类感知的微妙交界。",
       iconName: "Zap",
-      image: FALLBACK_IMAGES[1],
+      image: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&q=80&w=1200",
       accentClass: "bg-purple-600",
       category: "测试类"
     },
@@ -321,7 +323,7 @@ export default function App() {
       url: "https://planetdefense.wallfacer.top",
       description: "守护文明，抵御深空威胁。人类最后的防线，由你来掌控。",
       iconName: "Rocket",
-      image: FALLBACK_IMAGES[5],
+      image: "https://images.unsplash.com/photo-1517976487492-5750f3195933?auto=format&fit=crop&q=80&w=1200",
       accentClass: "bg-red-600",
       category: "游戏类"
     },
@@ -331,9 +333,19 @@ export default function App() {
       url: "https://eightpoints.wallfacer.top",
       description: "挑战极限的节奏与反应。在极简的交互中体验心流的碰撞。",
       iconName: "Star",
-      image: FALLBACK_IMAGES[2],
+      image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=1200",
       accentClass: "bg-cyan-600",
       category: "游戏类"
+    },
+    {
+      id: "caoyaoji",
+      title: "草药记",
+      url: "https://caoyaoji.wallfacer.top",
+      description: "探索本草纲目与中医本草学智慧。系统学习中药性味归经、方剂配伍与传统阴阳五行理法。",
+      iconName: "Leaf",
+      image: "https://images.unsplash.com/photo-1514733670139-4d87a1941d55?auto=format&fit=crop&q=80&w=1200",
+      accentClass: "bg-emerald-600",
+      category: "教学类"
     }
   ];
 
@@ -372,7 +384,6 @@ export default function App() {
     const unsubPortals = onSnapshot(q, async (snapshot) => {
       const portalList = snapshot.docs.map(doc => {
         const data = doc.data() as any;
-        // Legacy fix: auto-assign category based on ID if missing
         let category = data.category;
         if (!category) {
           if (["starwar", "planetdefense", "eightpoints"].includes(doc.id)) category = "游戏类";
@@ -389,27 +400,44 @@ export default function App() {
       }) as any[];
 
       if (snapshot.empty) {
-        // Optimistically set to empty
-        setPortals([]);
+        // Fallback to INITIAL_SEED so UI is never blank
+        const formattedSeed = INITIAL_SEED.map(item => ({
+          ...item,
+          icon: ICON_MAP[item.iconName] || Globe
+        }));
+        setPortals(formattedSeed);
         
-        const metadataRef = doc(db, "site_metadata", "init_status");
+        console.log("Portals collection is empty, re-seeding default portals to Firestore...");
         try {
-          const metadataDoc = await getDocFromServer(metadataRef);
-          if (!metadataDoc.exists()) {
-            console.log("Seeding INITIAL_SEED to Firestore...");
-            for (const item of INITIAL_SEED) {
-              await setDoc(doc(db, "portals", item.id), {
-                ...item,
-                createdAt: serverTimestamp()
-              });
-            }
-            await setDoc(metadataRef, { seeded: true, timestamp: serverTimestamp() });
+          for (const item of INITIAL_SEED) {
+            await setDoc(doc(db, "portals", item.id), {
+              ...item,
+              createdAt: serverTimestamp()
+            });
           }
+          const metadataRef = doc(db, "site_metadata", "init_status");
+          await setDoc(metadataRef, { seeded: true, timestamp: serverTimestamp() });
         } catch (e) {
-          console.error("Metadata/Seed check failed", e);
+          console.error("Auto-seed portals failed", e);
         }
       } else {
         setPortals(portalList);
+        // Auto-seed missing initial items or update seed items with fallback images
+        const existingDocsMap = new Map(snapshot.docs.map(d => [d.id, d.data()]));
+        for (const item of INITIAL_SEED) {
+          const docData = existingDocsMap.get(item.id);
+          if (!docData) {
+            setDoc(doc(db, "portals", item.id), {
+              ...item,
+              createdAt: serverTimestamp()
+            }).catch(e => console.error("Auto-seed missing item failed", e));
+          } else if (!docData.image) {
+            setDoc(doc(db, "portals", item.id), {
+              ...docData,
+              image: item.image
+            }, { merge: true }).catch(e => console.error("Update seed image failed", e));
+          }
+        }
       }
     }, (error) => {
       handleFirestoreError(error, OperationType.GET, "portals");
@@ -417,12 +445,36 @@ export default function App() {
 
     const messagesCollection = collection(db, "messages");
     const messagesQuery = query(messagesCollection, orderBy("createdAt", "desc"), limit(30));
-    const unsubMessages = onSnapshot(messagesQuery, (snapshot) => {
-      const msgs = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
-      setMessages(msgs);
+    const unsubMessages = onSnapshot(messagesQuery, async (snapshot) => {
+      if (snapshot.empty) {
+        console.log("Messages collection is empty, seeding initial messages...");
+        const defaultMsgs = [
+          {
+            content: "欢迎来到 Alex 的 Wallfacer 门户枢纽。在这里探索各个平行宇宙与微观实验项目。",
+            author: "Alex. Wallfacer",
+          },
+          {
+            content: "留言墙同步开启，欢迎留下你的思考与破壁宣言。",
+            author: "系统AI",
+          }
+        ];
+        try {
+          for (const msg of defaultMsgs) {
+            await addDoc(collection(db, "messages"), {
+              ...msg,
+              createdAt: serverTimestamp()
+            });
+          }
+        } catch (e) {
+          console.error("Auto-seed messages failed", e);
+        }
+      } else {
+        const msgs = snapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setMessages(msgs);
+      }
     }, (error) => {
       handleFirestoreError(error, OperationType.GET, "messages");
     });
